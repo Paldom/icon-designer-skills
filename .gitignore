@@ -234,6 +234,12 @@ Thumbs.db
 *.py[cod]
 .venv/
 
+# Tool caches
+.ruff_cache/
+
+# Raw agent transcripts from live evals (the committed record is evals/evidence.jsonl)
+.live-evals/
+
 # Claude Code per-machine settings
 .claude/settings.local.json
 

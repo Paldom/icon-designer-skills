@@ -1,4 +1,4 @@
-.PHONY: check validate lint evals test hooks
+.PHONY: check validate lint evals test hooks live release-check
 
 ## check: run every quality gate (what CI runs)
 check: validate lint evals test
@@ -12,7 +12,7 @@ validate:
 #  and refuses to run if it is the wrong version (required-version in ruff.toml).
 lint:
 	@if command -v uvx >/dev/null 2>&1; then \
-		uvx --from 'ruff==0.15.10' ruff check . && uvx --from 'ruff==0.15.10' ruff format --check .; \
+		uvx --from 'ruff==0.17.6' ruff check . && uvx --from 'ruff==0.17.6' ruff format --check .; \
 	else \
 		ruff check . && ruff format --check .; \
 	fi
@@ -28,6 +28,19 @@ evals:
 test:
 	python3 scripts/test_run_evals.py
 	python3 scripts/test_validate_skills.py
+	python3 scripts/test_live_evals.py
+
+## live: measure every skill against a real agent — routing, then outcome
+#  Needs a logged-in `claude` CLI and spends quota, so it is never part of `check`
+#  and never runs in CI. Appends to skills/<name>/evals/evidence.jsonl.
+live:
+	@python3 scripts/live_evals.py route; r=$$?; \
+	python3 scripts/live_evals.py lift; l=$$?; \
+	exit $$(( r > l ? r : l ))
+
+## release-check: the gate, plus current and passing live evidence for every skill
+release-check: check
+	python3 scripts/live_evals.py status --require
 
 ## hooks: install the commit-time layer (pre-commit + pre-push)
 hooks:
