@@ -142,7 +142,11 @@ def main() -> int:
         if args.radius_pct is not None
         else (RADIUS_PCT_LEGACY if args.legacy else RADIUS_PCT_IOS26)
     )
-    d = squircle_path(args.size, pct, args.smoothing)
+    try:
+        d = squircle_path(args.size, pct, args.smoothing)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
     if args.path_only:
         print(d)
     else:

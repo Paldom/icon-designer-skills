@@ -7,6 +7,53 @@ versioning: [SemVer](https://semver.org) on the plugin manifest
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-23
+
+### Added
+- `icon-export` and `icon-critique` render on a current Mac with nothing installed and keep
+  transparency: the built-in fallback now uses `sips`, with `qlmanage` only for systems
+  whose `sips` cannot read SVG.
+- `icon-export` checks that rounded files have transparent corners and stops with
+  an install hint when a renderer painted them.
+- Reference facts on dark, tinted, themed and layered icons for Apple and Android.
+- Quality cases with automatic checks for all four skills.
+- README: a gallery of real icons, what you get, what is exported, and honest limits.
+
+### Changed
+- **The `ink=` figure no longer counts the area outside the rounded tile, and its
+  limits moved with it:** thin is now under about 10%, heavy over about 15%, and the
+  target is about 15%. The old limits (16%, 21%, 20%) were measured with white
+  corners in the picture. With librsvg installed they called good icons thin and
+  pushed drawings too heavy. The ranking behind them is unchanged.
+- The macOS icon set is inset to 824 of 1024 px, the size other Mac app icons use.
+  The full-size tile looked too large in the Dock before macOS 26.
+- `play-store-512.png` is always a 32-bit PNG and `appstore-1024.png` never has an
+  alpha channel. ImageMagick is no longer needed for that.
+- `docs/setup-prompt.md` no longer promotes the top scorer in unattended runs, which
+  contradicted `icon-critique`.
+
+### Fixed
+- `icon-export`: favicons, web app icons and `.icns` files had solid white corners
+  when only the macOS built-in renderer was available.
+- `icon-export`: the social preview took the colour of the drawing instead of the
+  background when the drawing was a rectangle, and ignored any background other than
+  `#2A2A2E`.
+- `icon-export`: an existing `.icns` file was overwritten without `--force`.
+- `icon-export`: `snippet.html` pointed at `/icon.svg` even when `--name` was
+  different; an empty `--targets` reported success; `--out` naming a file crashed.
+- `icon-draw`: the linter measured the wrong area for the maskable safe zone, arcs and
+  moved groups. On 81 icons it warned wrongly about the safe zone 23 times and about
+  centring 3 times, now never.
+- `icon-draw`: the linter passed a file with only a background, and crashed on
+  percentage sizes. `squircle.py` reports a bad radius instead of crashing.
+- References corrected against current sources: Icon Composer takes separate layers
+  and not a flat PNG, macOS 26 does mask `.icns` files, Google Play does not reject
+  transparency, and Android's safe zone is smaller than the web one.
+
+### Security
+- `icon-export --name` accepts only a plain file name. A value such as `../x` could
+  write outside the output folder.
+
 ## [0.4.0] - 2026-08-31
 
 ### Added
@@ -23,7 +70,6 @@ versioning: [SemVer](https://semver.org) on the plugin manifest
 ### Fixed
 - Findings the new lint gate surfaced in this repo's own scripts, fixed at the
   source; where a rule was wrong for a line it is suppressed there with its reason.
-
 
 ## [0.3.0] - 2026-08-31
 

@@ -4,7 +4,7 @@
   "groupings": [
     {
       "title": "Design pipeline",
-      "description": "Brief to shipped assets: name a mark with real mass, draw the master SVG on a true Apple-style squircle, critique it against the pixels at 512 down to 16, and export every platform format metadata-free.",
+      "description": "From an idea to finished files: find an object that stands for your product, draw it as a clean SVG, check how it reads down to 16 px, pick one, and export the favicon, app store, macOS and GitHub files.",
       "skills": [
         "icon-brief",
         "icon-draw",

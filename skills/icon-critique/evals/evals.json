@@ -61,6 +61,62 @@
         "states the limits of automated aesthetic judgment and keeps the human as the final judge of taste",
         "any edit is justified by a named rubric axis"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "this icon turns to mush in a browser tab, fix it: icon-design/candidates/1-signal.svg",
+      "files": {
+        "icon-design/candidates/1-signal.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1024 1024\">\n  <title>signal</title>\n  <path id=\"bg\" d=\"M 601.62 0 c 147.85 0 221.77 0 278.24 28.77 a 263.99 263.99 0 0 1 115.37 115.37 c 28.77 56.47 28.77 130.39 28.77 278.24 L 1024 601.62 c 0 147.85 0 221.77 -28.77 278.24 a 263.99 263.99 0 0 1 -115.37 115.37 c -56.47 28.77 -130.39 28.77 -278.24 28.77 L 422.38 1024 c -147.85 0 -221.77 0 -278.24 -28.77 a 263.99 263.99 0 0 1 -115.37 -115.37 c -28.77 -56.47 -28.77 -130.39 -28.77 -278.24 L 0 422.38 c 0 -147.85 0 -221.77 28.77 -278.24 a 263.99 263.99 0 0 1 115.37 -115.37 c 56.47 -28.77 130.39 -28.77 278.24 -28.77 Z\" fill=\"#26262B\"/>\n  <g id=\"glyph\" fill=\"none\" stroke=\"#E8E8EA\" stroke-width=\"14\">\n    <circle cx=\"512\" cy=\"512\" r=\"60\"/>\n    <circle cx=\"512\" cy=\"512\" r=\"150\"/>\n    <circle cx=\"512\" cy=\"512\" r=\"240\"/>\n  </g>\n</svg>\n"
+      },
+      "expected_behavior": [
+        "looks at rendered pixels at small sizes before editing",
+        "leaves the original candidate untouched and writes the fix as a revision beside it",
+        "the revision no longer relies on hairline strokes",
+        "keeps the background tile and the ring subject"
+      ],
+      "checks": [
+        {
+          "file_contains": [
+            "icon-design/candidates/1-signal.svg",
+            "fill=\"none\" stroke=\"#E8E8EA\" stroke-width=\"14\""
+          ]
+        },
+        {
+          "file_regex": [
+            "icon-design/candidates/1-signal-r1.svg",
+            "\\A(?![\\s\\S]*stroke-width=\"(?:\\d|[123]\\d)(?:\\.\\d+)?\")[\\s\\S]*id=\"bg\"[\\s\\S]*<(?:circle|path|ellipse|g)\\b"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "quality",
+      "prompt": "which one of the icons in icon-design/candidates is the best? nobody is around to answer questions",
+      "files": {
+        "icon-design/candidates/1-key.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1024 1024\">\n  <title>key</title>\n  <path id=\"bg\" d=\"M 601.62 0 c 147.85 0 221.77 0 278.24 28.77 a 263.99 263.99 0 0 1 115.37 115.37 c 28.77 56.47 28.77 130.39 28.77 278.24 L 1024 601.62 c 0 147.85 0 221.77 -28.77 278.24 a 263.99 263.99 0 0 1 -115.37 115.37 c -56.47 28.77 -130.39 28.77 -278.24 28.77 L 422.38 1024 c -147.85 0 -221.77 0 -278.24 -28.77 a 263.99 263.99 0 0 1 -115.37 -115.37 c -28.77 -56.47 -28.77 -130.39 -28.77 -278.24 L 0 422.38 c 0 -147.85 0 -221.77 28.77 -278.24 a 263.99 263.99 0 0 1 115.37 -115.37 c 56.47 -28.77 130.39 -28.77 278.24 -28.77 Z\" fill=\"#26262B\"/>\n  <g id=\"glyph\" fill=\"#E8E8EA\">\n    <circle cx=\"512\" cy=\"388\" r=\"132\"/>\n    <circle cx=\"512\" cy=\"388\" r=\"48\" fill=\"#26262B\"/>\n    <rect x=\"472\" y=\"500\" width=\"80\" height=\"292\"/>\n    <rect x=\"552\" y=\"648\" width=\"88\" height=\"56\"/>\n  </g>\n</svg>\n",
+        "icon-design/candidates/2-flask.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1024 1024\">\n  <title>flask</title>\n  <path id=\"bg\" d=\"M 601.62 0 c 147.85 0 221.77 0 278.24 28.77 a 263.99 263.99 0 0 1 115.37 115.37 c 28.77 56.47 28.77 130.39 28.77 278.24 L 1024 601.62 c 0 147.85 0 221.77 -28.77 278.24 a 263.99 263.99 0 0 1 -115.37 115.37 c -56.47 28.77 -130.39 28.77 -278.24 28.77 L 422.38 1024 c -147.85 0 -221.77 0 -278.24 -28.77 a 263.99 263.99 0 0 1 -115.37 -115.37 c -28.77 -56.47 -28.77 -130.39 -28.77 -278.24 L 0 422.38 c 0 -147.85 0 -221.77 28.77 -278.24 a 263.99 263.99 0 0 1 115.37 -115.37 c 56.47 -28.77 130.39 -28.77 278.24 -28.77 Z\" fill=\"#26262B\"/>\n  <g id=\"glyph\" fill=\"#E8E8EA\">\n    <path d=\"M 432 240 L 592 240 L 592 416 L 752 736 L 720 784 L 304 784 L 272 736 L 432 416 Z\"/>\n  </g>\n</svg>\n"
+      },
+      "expected_behavior": [
+        "renders both candidates at large and favicon sizes and judges the renders",
+        "reports both candidates with scores and says the ranking is advisory",
+        "does not promote a winner on its own: no approved master is written"
+      ],
+      "checks": [
+        {
+          "file_exists": "icon-design/renders/1-key/1-key-16.png"
+        },
+        {
+          "file_exists": "icon-design/renders/2-flask/2-flask-16.png"
+        },
+        {
+          "command": [
+            "python3",
+            "-I",
+            "-c",
+            "import pathlib, sys\nsys.exit(pathlib.Path(\"icon-design/icon.svg\").exists())\n"
+          ]
+        }
+      ]
     }
   ]
 }

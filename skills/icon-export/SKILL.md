@@ -34,14 +34,14 @@ leaves transparent corner slivers.
    ```
 
    - Autodetects a renderer (rsvg-convert → resvg → cairosvg → inkscape →
-     ImageMagick → macOS qlmanage+sips); exits 2 with install hints if none.
+     ImageMagick → the macOS built-in one); exits 2 with install hints if none.
    - Derives the **square variant** (rounded background swapped for a plain
      full-bleed square) and the **1280×640
      social banner** internally.
    - **Refuses to overwrite existing files** (exit 3) unless `--force` — list
      the collisions to the user and get an explicit go-ahead first.
-   - Validates every PNG's real dimensions and the ICO structure; exit 1 on
-     any failure. Relay failures verbatim; don't hand-render around them.
+   - Validates every PNG's real dimensions, transparent corners on the rounded
+     assets, and the ICO structure; exit 1 on any failure. Relay failures verbatim; don't hand-render around them.
 3. **Wire into the repo if asked.** `--out public/` (or the site's static
    dir) plus the head tags from `snippet.html` and the `icons` array from
    `manifest.webmanifest`. For README use, reference the SVG master directly.
@@ -53,7 +53,7 @@ leaves transparent corner slivers.
 | Target | Files | Source variant |
 | --- | --- | --- |
 | web | `favicon.ico` (16+32+48), `icon.svg`, `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`, `icon-mask-512.png`, `snippet.html`, `manifest.webmanifest` | rounded; square for touch-icon + maskable |
-| apple | `appstore-1024.png`, `icon.iconset/` (10 files, iconutil naming), `icon.icns` (macOS only) | square for store; rounded for icns |
+| apple | `appstore-1024.png`, `icon.iconset/` (10 files, iconutil naming), `icon.icns` (macOS only) | square for store; rounded, inset to 824/1024, for icns |
 | android | `play-store-512.png` | square |
 | github | `social-preview-1280x640.png`, `avatar-512.png` | banner / square |
 
@@ -64,23 +64,29 @@ Everything size-validated; exporter exit code 0 is the done signal.
 - **Never round the store assets.** If a platform shows rounded corners it
   applies them itself. The exporter's square variant exists for exactly this
   (the GitHub avatar also ships square — GitHub masks avatars).
-- App Store uploads want a **fully opaque, flattened** 1024 PNG. The exporter
-  detects an alpha channel on store PNGs and flattens automatically when
-  ImageMagick is present; otherwise it prints the exact `magick … -alpha
-  remove` command — relay that warning, don't drop it.
+- The two stores want opposite PNG layouts: the App Store rejects an alpha
+  channel, Google Play asks for a 32-bit PNG. The exporter writes each one
+  exactly (RGB and fully opaque RGBA); don't "normalise" them afterwards.
+- The `.icns` tile is smaller than the canvas on purpose: macOS 11–15 draw it
+  as it is, next to app icons that fill 824 of 1024 px. macOS 26 re-fits it.
 - The exporter renders only house-subset masters (it security-scans the SVG
   first and fails closed on scripts/external refs/embedded raster) — "run it
   on this random SVG I found" is out of contract.
 - The maskable icon's glyph must sit in the centered 40%-radius safe circle —
   `icon-draw`'s linter warned about this at draw time; if the mask crops the
   glyph, fix the master, not the export.
-- qlmanage fallback is fine for previews/dev; for a real release install
-  librsvg (`brew install librsvg`) and re-run — antialiasing quality differs.
-- iOS 26+ layered "Liquid Glass" icons are built in Apple's Icon Composer from
-  the flat 1024 master; that last mile happens in Apple tooling, not here.
+- The macOS built-in fallback is fine for previews/dev; for a real release
+  install librsvg (`brew install librsvg`) and re-run — antialiasing differs.
+- `appstore-1024.png` goes into an Xcode asset catalog and is still accepted;
+  iOS 26+ derives the glass, dark and tinted looks from it. For full control the
+  user builds a layered icon in Apple's **Icon Composer**, which takes the
+  glyph as an SVG layer and **not** this flat PNG — see "Apple" in the reference.
 - Android **adaptive** icons (launcher, layered 108dp) need foreground/
-  background layers in the app project; this skill ships the Play Store 512
-  and the maskable web icon — flag adaptive-icon work as app-project work.
+  background layers in the app project, plus a monochrome layer for themed
+  icons; this skill ships the Play Store 512 and the maskable web icon — flag
+  adaptive-icon work as app-project work and pass on the sizes in the reference.
+- npm and PyPI have no icon field. A "package icon" there is the image at the
+  top of the README; on PyPI it needs an absolute `https://` URL.
 - SVGO is optional and not required for the master (hand-authored subset SVG
   is already lean); if you run it, keep the viewBox and re-render afterwards
   to confirm nothing visually changed.

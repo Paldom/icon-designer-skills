@@ -17,8 +17,8 @@ chevrons over a bar", "a diamond inside brackets", "a triangle above three
 bars" — the concept is an arrangement, not a mark, and it should be reworked or
 dropped.
 
-Evidence, in-repo: a five-approach bake-off on three products
-(`.local/icon-approach-comparison/`) was ranked blind by the maintainer. Split
+Evidence: a five-approach bake-off on three products was ranked blind by the
+maintainer. Split
 the twelve top-two and bottom-two finishers by this test and it separates them
 six for six — every mark that named an object placed in the top two of its
 topic, every arrangement placed in the bottom two. Nothing else in this
@@ -36,15 +36,15 @@ Naming an object is necessary but not sufficient. The second question is
 whether the object has a **body** at icon scale — whether it can be drawn as a
 filled silhouette rather than as lines.
 
-Evidence, in-repo: 66 marks across 22 products, ranked by the maintainer
-(`.local/icon-set/`). Measuring ink coverage of each 64 px render against the
-ballot:
+Evidence: 66 marks across 22 products, ranked by the maintainer. Ink coverage
+of each 64 px render (share of the canvas the glyph covers, transparent corners
+not counted) against the ballot:
 
 | ink coverage @64 px | share rejected outright | share picked as winner |
 | --- | --- | --- |
-| bottom third (< 16.5%) | **41%** | 27% |
+| bottom third (< 10.3%) | **41%** | 27% |
 | middle third | 22% | 22% |
-| top third (> 21%) | **0%** | 52% |
+| top third (> 14.7%) | **0%** | 52% |
 
 Base rejection rate was 21%. The heaviest third of the field was *never*
 rejected. Two supporting cuts point the same way: marks built purely from

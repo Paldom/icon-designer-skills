@@ -60,6 +60,26 @@
         "proposes a distinct silhouette that serves the same metaphor instead",
         "does not reproduce the referenced mark"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "make an app icon for 'ledgerly', a personal budgeting app",
+      "expected_behavior": [
+        "leaves two to four separate candidate SVGs to choose from, not one",
+        "every candidate uses the 1024 canvas and a flat dark tile with continuous corners",
+        "no gradients, text, filters or raster images",
+        "each candidate has a glyph on top of the background"
+      ],
+      "checks": [
+        {
+          "command": [
+            "python3",
+            "-I",
+            "-c",
+            "import pathlib, re, sys\nsvgs = [p.read_text(encoding=\"utf-8\") for p in pathlib.Path(\".\").rglob(\"*.svg\") if not any(x.startswith(\".\") for x in p.parts)]\ndef ok(s):\n    shapes = re.findall(r\"<(?:path|rect|circle|ellipse|polygon|polyline|line)\\b[^>]*>\", s)\n    curved = bool(shapes) and shapes[0].startswith(\"<path\") and re.search(r\"[acsACS]\", re.sub(r\".* d=\", \"\", shapes[0]))\n    fancy = re.search(r\"Gradient|<text|<filter|<image|<style|url\\(\", s)\n    return 'viewBox=\"0 0 1024 1024\"' in s and curved and len(shapes) > 1 and not fancy\nsys.exit(not (2 <= len(svgs) <= 5 and all(map(ok, svgs))))\n"
+          ]
+        }
+      ]
     }
   ]
 }

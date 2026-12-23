@@ -27,7 +27,7 @@ accessed 2026-07.
 ## Renderer reality (why determinism wins)
 
 - Rasterizers in the wild: `rsvg-convert` (librsvg), `resvg`, CairoSVG,
-  Inkscape, ImageMagick, macOS `qlmanage`. Each supports a different SVG
+  Inkscape, ImageMagick, the macOS built-in `sips`/`qlmanage`. Each supports a different SVG
   slice; the subset above renders identically on all of them.
 - Browsers *do* support `@media` inside SVG favicons — if a theme-adaptive
   **favicon** is ever wanted, that is an `icon-export` concern layered onto a

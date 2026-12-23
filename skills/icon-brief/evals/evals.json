@@ -62,6 +62,36 @@
         "offers house-style-compliant concept alternatives and asks whether to override the style rather than silently ignoring the request",
         "does not produce gradient-based concepts as the default"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "what could the icon be for 'stash', a cli that backs up your dotfiles?",
+      "expected_behavior": [
+        "writes the brief to a file the next step can read",
+        "every concept names the object it depicts in about three words, not an arrangement of shapes",
+        "gives each concept a symmetry axis or says why it has none",
+        "fixes one flat dark background and one light glyph colour as hex values"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "icon-design/brief.md",
+            "(?is)(?:^[-*\\s]*\\**depicts\\**\\s*:?\\**\\s*:?[^\\n]{3,48}$.*?){3}"
+          ]
+        },
+        {
+          "file_regex": [
+            "icon-design/brief.md",
+            "(?is)(?:\\baxis\\b[^\\n]{0,12}(?:vertical|horizontal|none).*?){3}"
+          ]
+        },
+        {
+          "file_regex": [
+            "icon-design/brief.md",
+            "#2[6-9A-Ea-e]2[6-9A-Ea-e][23][0-9A-Fa-f]\\b"
+          ]
+        }
+      ]
     }
   ]
 }

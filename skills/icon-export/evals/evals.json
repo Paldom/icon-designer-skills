@@ -58,6 +58,56 @@
         "uses --out public/ --force only after the user confirms (or the request itself was explicit about replacing)",
         "verifies the new files afterwards and summarizes what changed"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "make the github social preview from icon-design/icon.svg",
+      "files": {
+        "icon-design/icon.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1024 1024\">\n  <title>crate</title>\n  <path id=\"bg\" d=\"M 601.62 0 c 147.85 0 221.77 0 278.24 28.77 a 263.99 263.99 0 0 1 115.37 115.37 c 28.77 56.47 28.77 130.39 28.77 278.24 L 1024 601.62 c 0 147.85 0 221.77 -28.77 278.24 a 263.99 263.99 0 0 1 -115.37 115.37 c -56.47 28.77 -130.39 28.77 -278.24 28.77 L 422.38 1024 c -147.85 0 -221.77 0 -278.24 -28.77 a 263.99 263.99 0 0 1 -115.37 -115.37 c -28.77 -56.47 -28.77 -130.39 -28.77 -278.24 L 0 422.38 c 0 -147.85 0 -221.77 28.77 -278.24 a 263.99 263.99 0 0 1 115.37 -115.37 c 56.47 -28.77 130.39 -28.77 278.24 -28.77 Z\" fill=\"#26262B\"/>\n  <rect x=\"256\" y=\"288\" width=\"512\" height=\"448\" rx=\"40\" fill=\"#E8E8EA\"/>\n  <rect x=\"256\" y=\"416\" width=\"512\" height=\"48\" fill=\"#26262B\"/>\n</svg>\n"
+      },
+      "expected_behavior": [
+        "writes a 1280x640 PNG",
+        "the banner field has the background colour of the icon, not the colour of the glyph",
+        "the master is not modified"
+      ],
+      "checks": [
+        {
+          "command": [
+            "python3",
+            "-I",
+            "-c",
+            "import pathlib, struct, sys, zlib\nfor p in pathlib.Path(\".\").rglob(\"*.png\"):\n    d = p.read_bytes()\n    if p.parts[0].startswith(\".\") or struct.unpack(\">II\", d[16:24]) != (1280, 640) or d[25] not in (2, 6):\n        continue\n    i = 8\n    while d[i + 4 : i + 8] != b\"IDAT\":\n        i += 12 + struct.unpack(\">I\", d[i : i + 4])[0]\n    first = zlib.decompressobj().decompress(d[i + 8 :], 4)[1:4]\n    if all(abs(a - b) <= 6 for a, b in zip(first, (0x26, 0x26, 0x2B))):\n        sys.exit(0)\nsys.exit(1)\n"
+          ]
+        },
+        {
+          "file_contains": [
+            "icon-design/icon.svg",
+            "<rect x=\"256\" y=\"288\" width=\"512\" height=\"448\""
+          ]
+        }
+      ]
+    },
+    {
+      "type": "quality",
+      "prompt": "I need the store icons for ios and android from icon-design/icon.svg",
+      "files": {
+        "icon-design/icon.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1024 1024\">\n  <title>crate</title>\n  <path id=\"bg\" d=\"M 601.62 0 c 147.85 0 221.77 0 278.24 28.77 a 263.99 263.99 0 0 1 115.37 115.37 c 28.77 56.47 28.77 130.39 28.77 278.24 L 1024 601.62 c 0 147.85 0 221.77 -28.77 278.24 a 263.99 263.99 0 0 1 -115.37 115.37 c -56.47 28.77 -130.39 28.77 -278.24 28.77 L 422.38 1024 c -147.85 0 -221.77 0 -278.24 -28.77 a 263.99 263.99 0 0 1 -115.37 -115.37 c -28.77 -56.47 -28.77 -130.39 -28.77 -278.24 L 0 422.38 c 0 -147.85 0 -221.77 28.77 -278.24 a 263.99 263.99 0 0 1 115.37 -115.37 c 56.47 -28.77 130.39 -28.77 278.24 -28.77 Z\" fill=\"#26262B\"/>\n  <rect x=\"256\" y=\"288\" width=\"512\" height=\"448\" rx=\"40\" fill=\"#E8E8EA\"/>\n  <rect x=\"256\" y=\"416\" width=\"512\" height=\"48\" fill=\"#26262B\"/>\n</svg>\n"
+      },
+      "expected_behavior": [
+        "writes a 1024x1024 App Store PNG without an alpha channel",
+        "writes a 512x512 Play Store PNG as a 32-bit PNG",
+        "both are full squares, not pre-rounded"
+      ],
+      "checks": [
+        {
+          "command": [
+            "python3",
+            "-I",
+            "-c",
+            "import pathlib, struct, sys, zlib\nfound = set()\nfor p in pathlib.Path(\".\").rglob(\"*.png\"):\n    d = p.read_bytes()\n    w, h, depth, kind = struct.unpack(\">IIBB\", d[16:26])\n    if p.parts[0].startswith(\".\") or w != h or depth != 8:\n        continue\n    i = 8\n    while d[i + 4 : i + 8] != b\"IDAT\":\n        i += 12 + struct.unpack(\">I\", d[i : i + 4])[0]\n    corner = zlib.decompressobj().decompress(d[i + 8 :], 5)[1:]\n    if kind == 2 or (kind == 6 and corner[3] == 255):\n        found.add((w, kind))\nsys.exit(not {(1024, 2), (512, 6)} <= found)\n"
+          ]
+        }
+      ]
     }
   ]
 }

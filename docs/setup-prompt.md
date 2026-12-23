@@ -5,7 +5,7 @@ One paste-ready `/goal` that runs brief → draw → critique → export in stri
 ## Prerequisites
 
 - In the target repo's Claude Code session: `/plugin marketplace add Paldom/icon-designer-skills` then `/plugin install icon-designer-skills@icon-designer-skills` (or copy the four `skills/*` folders into the target's `.claude/skills/`).
-- `python3` (all pipeline scripts are stdlib-only) and an SVG renderer — `rsvg-convert`, `resvg`, `cairosvg`, Inkscape, or ImageMagick; macOS's built-in `qlmanage` is a zero-install fallback.
+- `python3` (all pipeline scripts are stdlib-only) and an SVG renderer — `rsvg-convert`, `resvg`, `cairosvg`, Inkscape, or ImageMagick; on macOS a built-in fallback works with no install.
 
 ## The prompt
 
@@ -31,15 +31,15 @@ Pipeline (strict order; parallelism only where stated):
    dirs); all fixes to a candidate happen in that candidate's agent as -rN
    revision files, max 3 iterations. Gate: render script exit 0 per candidate;
    a ranked score table with per-axis pixel-grounded reasons.
-4. APPROVAL — present the score table and preview.html paths, then STOP for my
-   pick. Only if I explicitly said this run is unattended: promote the top
-   scorer when every axis ≥ 3 and 16px silhouette ≥ 4, and say you did.
-   Winner becomes icon-design/icon.svg.
+4. APPROVAL — present every candidate with its scores and the preview.html
+   paths, then STOP for my pick; the ranking is advisory. If this run is
+   unattended, name the top scorer and end here: never promote it yourself.
+   My pick becomes icon-design/icon.svg.
 5. EXPORT — use the icon-export skill on icon-design/icon.svg (default
    --targets all). Wire assets into the repo (public/, head tags, manifest)
    only if I asked; overwriting existing files needs my explicit go-ahead
    (--force). Gate: exporter exit 0 and its WROTE table shows every expected
-   file/size; relay any alpha-channel warning verbatim.
+   file/size; relay any ERROR or WARN verbatim.
 6. RE-AUDIT — re-run check_svg.py on icon-design/icon.svg, re-read the final
    16px render next to the brief's chosen concept, confirm the export table
    matches references/platform-targets.md, and list residual warnings honestly.
@@ -56,5 +56,5 @@ red gates called out honestly).
 ## Notes
 
 - The "exit 0" gates are real: `check_svg.py`, `render_icon.py`, and `export_icons.py` all exit non-zero on failure; the exporter refuses to overwrite without `--force` (exit 3) and prints a `WROTE <file> (WxH)` line per validated asset.
-- The promote bar (every axis ≥ 3, 16px ≥ 4) matches icon-critique's SKILL.md headless rule.
+- The pick is always yours: icon-critique never promotes a candidate, unattended runs included, because its scores are good at spotting failures and poor at ranking the marks that work.
 - Parallel agents never share a file: one candidate file per draw agent, one `renders/<candidate>/` dir per critique agent.

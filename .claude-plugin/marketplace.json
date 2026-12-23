@@ -8,7 +8,7 @@
     {
       "name": "icon-designer-skills",
       "source": ".",
-      "description": "Agent Skills that design minimalist app and OSS package icons from a text brief or project context - symmetric logos on dark grey, Apple-style rounded-rectangle backgrounds.",
+      "description": "Design a minimalist app or package icon with your coding agent: concepts from your README, SVG candidates on a dark rounded tile, a review down to 16 px, and export to favicon, app store, macOS and GitHub files.",
       "category": "development"
     }
   ]

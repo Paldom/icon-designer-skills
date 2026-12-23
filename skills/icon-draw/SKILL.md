@@ -54,9 +54,10 @@ skill exists to prevent exactly those failures.
    - **Fill, don't outline.** A filled silhouette with knockout details beats
      an outline of the same object. Pure-fill marks were rejected at half the
      rate of marks carrying a stroked element.
-   - **Aim for ~20% ink coverage** at 64 px. `render_icon.py` prints `ink=`
-     for every render; the heaviest third of that ballot had a *zero*
-     rejection rate, the thinnest third was rejected at twice the base rate.
+   - **Aim for ~15% ink coverage** at 64 px (the median winner had 14%).
+     `icon-critique`'s renderer prints `ink=` for every render; the heaviest
+     third of that ballot (over ~15%) had a *zero* rejection rate, the thinnest
+     (under ~10%) was rejected at twice the base rate.
    - **Cut detail out of the mass** rather than adding parts beside it —
      background-coloured knockouts inside a solid body (figure-ground) is the
      construction that won most often.
@@ -69,7 +70,7 @@ skill exists to prevent exactly those failures.
      centered r=409 safe circle **overrides the band**: a square-ish glyph
      bbox must stay ≤ ~578 units unless its filled geometry avoids the bbox
      corners — this is what keeps the full-square export alive under
-     PWA/Android masking.
+     PWA and launcher masking.
    - Stay inside the safe static subset (`references/svg-subset.md`): no text,
      gradients, filters, CSS, `@media`, scripts, external refs, or raster images.
 4. **Draw 2–4 candidates** — one per brief concept (or deliberate variations of
@@ -105,7 +106,7 @@ skill exists to prevent exactly those failures.
 
 - **The rounded-rect background is for self-rendered surfaces** (favicons,
   README, GitHub). iOS/App Store submissions need the full-square variant —
-  `icon-export` derives it by setting the background `rx` to 0. Never bake a
+  `icon-export` derives it by swapping `#bg` for a plain square. Never bake a
   second rounding into exports.
 - Mirrored `<use>` halves: keep fills fully opaque — semi-transparent overlaps
   double up where halves meet; and don't let the half cross the axis (the

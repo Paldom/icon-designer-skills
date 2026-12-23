@@ -40,7 +40,7 @@ iteration cap.
    ```
 
    The script autodetects a renderer (rsvg-convert → resvg → cairosvg →
-   inkscape → ImageMagick → macOS qlmanage) and exits non-zero with install
+   inkscape → ImageMagick → the macOS built-in one) and exits non-zero with install
    hints if none exists — in that case relay the hints and stop; never
    critique unrendered markup.
 3. **Read the renders** (the PNG files, with the Read tool) — 512 px for
@@ -48,7 +48,7 @@ iteration cap.
    native and pixel-doubled). Score each candidate against the rubric in
    `references/critique-rubric.md`: **reads as its subject** (can a stranger
    name the thing?), **mass** (the `ink=` figure the renderer prints — under
-   ~16% at 64 px is thin, over ~21% is safe), 16 px silhouette, one dominant Gestalt device, stroke
+   ~10% at 64 px is thin, over ~15% is safe), 16 px silhouette, one dominant Gestalt device, stroke
    consistency, optical centering, contrast on dark, plus a distinctiveness
    *note*. Score 1–5 per axis with a one-line reason grounded in what you
    actually see ("the gap between the arcs closes up at 32 px").
@@ -102,7 +102,9 @@ iteration cap.
   not — leave taste to the human, and say so when asked to "make it prettier".
 - Distinctiveness needs comparators: name the 2-3 category-cliché marks (from
   the brief) and check the silhouette against them; "clean" is not "distinct".
-- qlmanage (macOS fallback) antialiases slightly differently than librsvg —
+- The macOS built-in fallback antialiases slightly differently than librsvg —
   fine for review; recommend installing librsvg/resvg before pixel-exact work.
+- `ink=n/a` means the renderer painted the corners outside the rounded tile (or
+  wrote an unusual PNG); judge mass by eye then, or install librsvg.
 - A fix that passes 16 px but breaks the Gestalt device at 512 px is a
   regression — always re-read the whole ladder after an edit.

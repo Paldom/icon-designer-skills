@@ -1,7 +1,7 @@
 {
   "name": "icon-designer-skills",
-  "description": "Agent Skills that design minimalist app and OSS package icons from a text brief or project context - symmetric logos on dark grey, Apple-style rounded-rectangle backgrounds.",
-  "version": "0.4.0",
+  "description": "Design a minimalist app or package icon with your coding agent: concepts from your README, SVG candidates on a dark rounded tile, a review down to 16 px, and export to favicon, app store, macOS and GitHub files.",
+  "version": "0.5.0",
   "author": {
     "name": "Paldom",
     "url": "https://github.com/Paldom"

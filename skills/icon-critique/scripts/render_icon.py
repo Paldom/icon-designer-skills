@@ -2,13 +2,14 @@
 """render_icon.py — rasterize an icon SVG at review sizes, any machine.
 
 Autodetects an SVG renderer (rsvg-convert → resvg → cairosvg → inkscape →
-ImageMagick → macOS qlmanage) and renders the given SVG at each requested
-size. Validates every output PNG's real dimensions. Pure stdlib; exits
+ImageMagick → macOS built-in sips/qlmanage) and renders the given SVG at each
+requested size. Validates every output PNG's real dimensions. Pure stdlib; exits
 non-zero when no renderer exists or any render fails, printing per-tool
 install hints so the agent/user can fix the environment.
 
 Usage:
     python3 render_icon.py ICON.svg [--sizes 512,64,32,16] [--out DIR] [--html]
+    python3 render_icon.py --selfcheck
 
 Output lines:  RENDERED <size> <path>   then  OK: n file(s) in DIR
 """
@@ -16,6 +17,7 @@ Output lines:  RENDERED <size> <path>   then  OK: n file(s) in DIR
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import struct
 import subprocess
@@ -25,6 +27,10 @@ import zlib
 from pathlib import Path
 
 DEFAULT_SIZES = "512,64,32,16"
+# Tertile cut-offs of a 66-mark ballot, measured at 64 px on the pixels inside
+# the tile only (the transparent corners outside the rounded tile never count).
+INK_THIN = 0.103
+INK_HEAVY = 0.147
 
 INSTALL_HINTS = [
     ("rsvg-convert", "brew install librsvg          # or: apt install librsvg2-bin"),
@@ -32,7 +38,7 @@ INSTALL_HINTS = [
     ("cairosvg", "pip install cairosvg          # needs system cairo"),
     ("inkscape", "brew install --cask inkscape  # or: apt install inkscape"),
     ("magick", "brew install imagemagick      # or: apt install imagemagick"),
-    ("qlmanage", "built into macOS (fallback; used automatically)"),
+    ("sips", "built into macOS (fallback; used automatically)"),
 ]
 
 
@@ -49,7 +55,9 @@ def png_size(path: Path) -> tuple[int, int] | None:
 
 
 def png_luma(path: Path) -> tuple[int, int, list[int]] | None:
-    """Decode an 8-bit RGB/RGBA PNG to luminance. Pure stdlib (zlib + unfilter)."""
+    """Decode an 8-bit RGB/RGBA PNG to luminance, transparent pixels as 0.
+
+    Pure stdlib (zlib + unfilter)."""
     try:
         d = path.read_bytes()
     except OSError:
@@ -102,7 +110,8 @@ def png_luma(path: Path) -> tuple[int, int, list[int]] | None:
                 pr = a if (pa <= pb and pa <= pc) else (bb if pb <= pc else c)
                 line[x] = (line[x] + pr) & 0xFF
         for x in range(0, stride, nch):
-            out.append((line[x] * 299 + line[x + 1] * 587 + line[x + 2] * 114) // 1000)
+            luma = (line[x] * 299 + line[x + 1] * 587 + line[x + 2] * 114) // 1000
+            out.append(luma if nch == 3 or line[x + 3] > 127 else 0)
         prev = line
     return w, h, out
 
@@ -113,12 +122,16 @@ def ink_coverage(path: Path) -> float | None:
     The strongest single predictor of which mark a human keeps: in this repo's
     22-repo bake-off, the heaviest third of candidates had a zero rejection
     rate and the thinnest third was rejected at twice the base rate. Reported
-    so the critique loop can see mass rather than guess at it.
+    so the critique loop can see mass rather than guess at it. None when a
+    bright canvas corner shows the renderer painted outside the rounded tile:
+    those pixels would count as glyph and inflate the figure by ~6 points.
     """
     got = png_luma(path)
     if got is None:
         return None
     w, h, g = got
+    if g[0] > 128:
+        return None
     return sum(1 for v in g if v > 128) / (w * h)
 
 
@@ -137,9 +150,22 @@ def run(cmd: list[str]) -> bool:
     return True
 
 
-def render_qlmanage(svg: Path, size: int, out: Path) -> bool:
-    """macOS QuickLook fallback: writes <name>.svg.png into a temp dir."""
+def render_macos(svg: Path, size: int, out: Path) -> bool:
+    """Built-in macOS fallback. sips keeps the corners transparent; qlmanage, for
+    systems whose sips cannot read SVG, paints them white."""
     with tempfile.TemporaryDirectory() as td:
+        sized = Path(td) / "icon.svg"  # sips renders at the root's own width/height
+        text = svg.read_text(encoding="utf-8", errors="replace")
+        root = re.search(r"<svg\b[^>]*>", text)
+        if root:
+            tag = re.sub(r"""\s(?:width|height)=("[^"]*"|'[^']*')""", "", root.group())
+            tag = tag.replace("<svg", f'<svg width="{size}" height="{size}"', 1)
+            sized.write_text(text[: root.start()] + tag + text[root.end() :], encoding="utf-8")
+            made = Path(td) / "sips.png"
+            cmd = ["sips", "-s", "format", "png", str(sized), "--out", str(made)]
+            if run(cmd) and png_size(made) == (size, size):
+                shutil.move(str(made), out)
+                return True
         if not run(["qlmanage", "-t", "-s", str(size), "-o", td, str(svg)]):
             return False
         produced = Path(td) / (svg.name + ".png")
@@ -209,15 +235,15 @@ def make_renderer(tool: str):
         )
     if tool == "magick":
         return lambda svg, size, out: run(
-            ["magick", "-background", "none", str(svg), "-resize", f"{size}x{size}", str(out)]
+            ["magick", "-background", "none", str(svg), "-resize", f"{size}x{size}", f"PNG32:{out}"]
         )
-    if tool == "qlmanage":
-        return render_qlmanage
+    if tool == "sips":
+        return render_macos
     raise ValueError(tool)
 
 
 def detect() -> tuple[str, object] | None:
-    for tool in ("rsvg-convert", "resvg", "cairosvg", "inkscape", "magick", "qlmanage"):
+    for tool in ("rsvg-convert", "resvg", "cairosvg", "inkscape", "magick", "sips"):
         if shutil.which(tool):
             return tool, make_renderer(tool)
     try:
@@ -228,9 +254,34 @@ def detect() -> tuple[str, object] | None:
         return None
 
 
+def selfcheck() -> int:
+    """Ink must count glyph pixels only, whatever the renderer does outside the tile."""
+
+    def png(rows: list[list[tuple]]) -> bytes:
+        def chunk(typ: bytes, data: bytes) -> bytes:
+            body = typ + data
+            return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
+
+        raw = b"".join(b"\0" + bytes(v for px in row for v in px) for row in rows)
+        head = struct.pack(">IIBBBBB", len(rows[0]), len(rows), 8, 6, 0, 0, 0)
+        parts = chunk(b"IHDR", head) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+        return b"\x89PNG\r\n\x1a\n" + parts
+
+    tile, ink = (42, 42, 46, 255), (232, 232, 234, 255)
+    with tempfile.TemporaryDirectory() as td:
+        f = Path(td) / "t.png"
+        for corner, want in (((0, 0, 0, 0), 0.25), ((255, 255, 255, 0), 0.25), ((255,) * 4, None)):
+            f.write_bytes(png([[corner, tile], [ink, tile]]))
+            assert png_size(f) == (2, 2)
+            assert ink_coverage(f) == want, (corner, ink_coverage(f))
+    print("selfcheck OK")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("file", type=Path)
+    ap.add_argument("file", type=Path, nargs="?")
+    ap.add_argument("--selfcheck", action="store_true", help="run the built-in checks and exit")
     ap.add_argument(
         "--sizes",
         default=DEFAULT_SIZES,
@@ -244,6 +295,10 @@ def main() -> int:
     )
     args = ap.parse_args()
 
+    if args.selfcheck:
+        return selfcheck()
+    if args.file is None:
+        ap.error("ICON.svg required (or --selfcheck)")
     if not args.file.is_file():
         print(f"ERROR: no such file: {args.file}", file=sys.stderr)
         return 1
@@ -263,9 +318,9 @@ def main() -> int:
             print(f"  {tool:13s} {hint}", file=sys.stderr)
         return 2
     tool, renderer = found
-    if tool == "qlmanage":
+    if tool == "sips":
         print(
-            "note: using macOS qlmanage fallback (fine for review; install "
+            "note: using the built-in macOS fallback (fine for review; install "
             "librsvg or resvg for pixel-exact export work)",
             file=sys.stderr,
         )
@@ -292,13 +347,15 @@ def main() -> int:
             continue
         rendered.append((size, out))
         cov = ink_coverage(out)
-        note = ""
+        note = (
+            "" if cov is not None else "  ink=n/a (painted corners, or not an 8-bit RGB/RGBA PNG)"
+        )
         if cov is not None and size == 64:
             flag = (
                 "  <- thin: the thinnest third of a 66-mark ballot was rejected at 2x the base rate"
-                if cov < 0.165
+                if cov < INK_THIN
                 else "  <- heavy: the heaviest third had a zero rejection rate"
-                if cov > 0.21
+                if cov > INK_HEAVY
                 else ""
             )
             note = f"  ink={cov:.1%}{flag}"

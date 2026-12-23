@@ -1,7 +1,7 @@
 # Icon canvas geometry
 
-Verified facts and house conventions for the master icon SVG. Sources accessed
-2026-07. Tags: [primary] Apple/vendor docs, [community] measured/reverse-
+Verified facts and house conventions for the master icon SVG. Apple and Android
+sources re-read 2026-12, the rest 2026-07. Tags: [primary] Apple/vendor docs, [community] measured/reverse-
 engineered consensus, [house] this repo's own convention.
 
 **Contents:** Canvas & background · Apple corner geometry · Apple's icon grid ·
@@ -18,16 +18,18 @@ pipeline notes
   smoothing **0.6**. `--legacy` emits the iOS 7–18 22.37% shape; `--size`
   rescales for non-1024 canvases.
 - The rounded-rect background ships on **self-rendered surfaces** (favicons,
-  PWA non-maskable, GitHub, docs). Platform-masked targets (iOS/App Store,
-  apple-touch-icon, Play Store, maskable PWA) receive the **full-square
-  variant** (same file with `rx=0`) because those platforms apply their own
-  mask — pre-rounding double-masks and leaves transparent corner slivers.
+  PWA non-maskable, docs). Platform-masked targets (iOS/App Store,
+  apple-touch-icon, Play Store, maskable PWA, avatars) receive the
+  **full-square variant** (`#bg` swapped for a plain square) because those
+  platforms apply their own mask — pre-rounding double-masks and leaves
+  transparent corner slivers.
 
 ## Apple corner geometry
 
-- Developers submit **full-square** 1024×1024 icons; the platform applies the
-  mask itself, and Icon Composer states plainly that you should not round the
-  corners yourself (<https://developer.apple.com/icon-composer/>). [primary]
+- Developers submit **full-square** 1024×1024 icons; on iOS, iPadOS and macOS
+  the system applies the mask itself, and Apple asks for "unmasked layers"
+  (<https://developer.apple.com/design/human-interface-guidelines/app-icons>).
+  [primary]
 - The corner is a **continuous curve**, not a circular arc: curvature ramps in
   and out instead of jumping at the tangent point. It is also **not a pure
   superellipse** — Figma's own investigation found a "small but systematic
@@ -58,15 +60,14 @@ pipeline notes
 ## Apple's icon grid [primary]
 
 - WWDC25 introduced a new icon grid: **1024 px for iPhone, iPad and Mac; 1088 px
-  for Apple Watch** — the Watch canvas is larger to carry the same grid plus
-  extra padding for its circular mask (<https://developer.apple.com/icon-composer/>).
-- The grid is built from circles, rectangles and diagonals, with the **primary
-  circle at ~80% of the canvas width**. Following it is not mandatory, but
-  aligned icons sit better among system icons. On the 1024 canvas that circle
-  is exactly this repo's **r=409** safe circle — the grid guide and the mask
-  safe zone coincide, which is convenient and not a coincidence.
-- Icon Composer wants a flat, square, **opaque 1024 PNG with no alpha** and no
-  baked corners; it produces the layered `.icon` and all platform variants.
+  for Apple Watch** — the Watch canvas overshoots the rounded rectangle so both
+  share one grid under its circular mask
+  (<https://developer.apple.com/videos/play/wwdc2025/220/>, specifications table in
+  the HIG page above).
+- Following the grid is not mandatory, but aligned icons sit better among system
+  icons. Its primary circle is about 80% of the canvas width, close to this
+  repo's **r=409** safe circle; Apple's pages do not publish that figure, so
+  take the template from Apple Design Resources when it has to be exact.
 
 ## Grid & glyph proportions [house]
 
@@ -81,10 +82,15 @@ pipeline notes
 
 ## Safe zones
 
-- **PWA maskable / Android adaptive:** the guaranteed-visible region is a
-  centered circle with radius **40% of the icon width** (Android: 66dp safe
-  diameter on a 108dp canvas — same 61%…80% band) (web.dev,
-  <https://web.dev/articles/maskable-icon>; Android adaptive icon docs). [primary]
+- **PWA maskable:** the guaranteed-visible region is a centered circle with
+  radius **40% of the icon width** (<https://web.dev/articles/maskable-icon>).
+  [primary]
+- **Android adaptive is tighter:** a 66dp safe zone on a 108dp layer is 61% of
+  the width, so a glyph that fills the r=409 circle is clipped if the master is
+  scaled onto the whole 108dp layer. Map the master to the inner 72dp instead
+  (18dp inset on each side); r=409 then lands inside the 66dp zone
+  (<https://developer.android.com/develop/ui/views/launch/icon_design_adaptive>).
+  [primary]
 - Keep the whole glyph inside the centered **r=409** circle on the 1024 canvas;
   the background may bleed to the edges (that's its job). `check_svg.py` warns
   when the glyph bbox risks the zone. The circle **overrides the 45–64% size
@@ -102,9 +108,17 @@ pipeline notes
 ## Current Apple pipeline notes (2026) [primary]
 
 - iOS 26/macOS 26 introduced **Icon Composer** and layered "Liquid Glass"
-  icons with six appearance modes (Default, Dark, Clear Light, Clear Dark,
-  Tinted Light, Tinted Dark) driven from one layered file; a flat opaque 1024
-  PNG remains a valid input and fallback
-  (<https://developer.apple.com/icon-composer/>). These are version-sensitive
-  facts — treat the flat 1024 master as the durable baseline and Icon Composer
-  as an optional last-mile step done in Apple tooling, not in SVG.
+  icons with six appearances (default, dark, clear light, clear dark, tinted
+  light, tinted dark) driven from one layered file.
+- An app still accepts a **flat 1024 PNG** instead: the system then splits
+  foreground from background itself and generates the appearances you do not
+  supply, with glass effects only on large, simple shapes (HIG, "Icon formats",
+  October 2026). That is the durable baseline this repo exports.
+- **Icon Composer itself takes layers, not the flat icon**: foreground artwork
+  as SVG, no background colour, no corner mask; the background is set inside the
+  tool
+  (<https://developer.apple.com/documentation/xcode/creating-your-app-icon-using-icon-composer>).
+  The master already separates them: `#glyph` is the foreground layer, `#bg`
+  only supplies the colour. Before handing `#glyph` over, turn knockouts that
+  are painted in the background colour into real holes (one `<path>` with
+  `fill-rule="evenodd"`), or they arrive as dark shapes on top of the glass.
