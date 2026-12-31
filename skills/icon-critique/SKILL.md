@@ -1,6 +1,6 @@
 ---
 name: icon-critique
-description: Renders an app/package icon SVG at 512/64/32/16 px and reviews the pixels against a fixed rubric (16px silhouette, Gestalt device, stroke, centering, distinctiveness), with targeted SVG fixes on request. Use when the user asks to review, critique, compare, rate, or fix an icon or whether it reads at small/favicon sizes. Not for creating icons, ideation, or shipping platform assets.
+description: Reviews an existing icon, logo mark or set of candidates, and fixes it on request. Renders the SVG at 512/64/32/16 px and judges the pixels against a fixed rubric. Use to review, critique, compare, rank, rate or fix how an icon looks, or whether it reads, blurs or sits off balance at small sizes, even when no file is named yet. Not for creating icons, ideation, or shipping platform assets.
 license: MIT
 argument-hint: <icon.svg path or icon-design/candidates/>
 ---

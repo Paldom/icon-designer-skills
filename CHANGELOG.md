@@ -9,12 +9,15 @@ versioning: [SemVer](https://semver.org) on the plugin manifest
 
 ### Fixed
 - `icon-export` and `icon-draw`: the advice for Android launcher icons made the logo too
-  small, about 37dp for a typical glyph. Google asks for at least 48dp. Now the glyph
+  small, 32 to 46dp. Google asks for at least 48dp. Now the glyph
   itself is scaled to 48dp or more, inside a 66dp circle.
 - `icon-critique`: two quality cases still expected the 16% ink limit and the
   `qlmanage` renderer from before 0.5.0.
 
 ### Changed
+- `icon-critique`: a new description. Agents loaded the skill for none of 8 hidden test
+  requests before, and for 4 of 8 now.
+- The first measurement of how reliably agents pick each skill. The README has the results.
 - `make test` and CI run the self-checks of the four bundled scripts.
 
 ## [0.5.0] - 2026-12-23
