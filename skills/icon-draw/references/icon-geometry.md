@@ -87,8 +87,8 @@ pipeline notes
   [primary]
 - **Android adaptive is tighter:** a 66dp safe zone on a 108dp layer is 61% of
   the width, so a glyph that fills the r=409 circle is clipped if the master is
-  scaled onto the whole 108dp layer. Map the master to the inner 72dp instead
-  (18dp inset on each side); r=409 then lands inside the 66dp zone
+  scaled onto the whole 108dp layer. The launcher icon is made from the glyph
+  alone, at 48dp or more
   (<https://developer.android.com/develop/ui/views/launch/icon_design_adaptive>).
   [primary]
 - Keep the whole glyph inside the centered **r=409** circle on the 1024 canvas;

@@ -117,7 +117,8 @@ So the skills ask for solid shapes with details cut out of them, and avoid subje
 - **No Icon Composer file.** The App Store PNG is flat, which Apple [still accepts](https://developer.apple.com/design/human-interface-guidelines/app-icons). A layered Liquid Glass icon has to be finished in Apple's Icon Composer.
 - **No Android launcher layers.** Adaptive and themed icons belong to the app project. The reference in `icon-export` has the sizes.
 - **Not a trademark search.** The skills avoid copying well-known marks, but nobody checks a register.
-- **Not yet compared with an agent that has no skill.** The skills carry graded test cases, but no result is recorded yet.
+- **Agents do not always pick the right skill by themselves.** In a test with the model Sonnet 5.6 on 31 December 2026, they picked `icon-draw` for 7 of 8 requests that needed it, `icon-brief` and `icon-export` for 6 of 8, and `icon-critique` for 4 of 8. No skill was picked when it should not be. Type its name, such as `/icon-critique`, to be sure.
+- **Not yet compared with an agent that has no skill.** The skills carry graded test cases, but only the choice of the skill is measured so far.
 
 ## Repository structure
 

@@ -24,11 +24,12 @@ lint:
 evals:
 	python3 scripts/run_evals.py
 
-## test: self-checks for the scorer and the security rules
+## test: self-checks for the scorer, the security rules and the bundled scripts
 test:
 	python3 scripts/test_run_evals.py
 	python3 scripts/test_validate_skills.py
 	python3 scripts/test_live_evals.py
+	for script in skills/*/scripts/*.py; do python3 $$script --selfcheck || exit 1; done
 
 ## live: measure every skill against a real agent — routing, then outcome
 #  Needs a logged-in `claude` CLI and spends quota, so it is never part of `check`
