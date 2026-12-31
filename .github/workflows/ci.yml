@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # For maximum supply-chain safety, pin actions to full commit SHAs
-      # (dependabot.yml keeps both actions and pip pins fresh).
+      # (dependabot.yml keeps the actions fresh).
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
@@ -27,6 +27,9 @@ jobs:
           python3 scripts/test_run_evals.py
           python3 scripts/test_validate_skills.py
           python3 scripts/test_live_evals.py
+      - name: Self-check the bundled icon scripts
+        run: |
+          for script in skills/*/scripts/*.py; do python3 $script --selfcheck; done
       - name: Install dev tooling
         run: pip install --quiet -r requirements-dev.txt
       # Same pinned ruff as .pre-commit-config.yaml and requirements-dev.txt, so a
