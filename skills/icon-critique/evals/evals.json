@@ -31,7 +31,7 @@
         "re-renders after edits and stops within the 3-iteration cap",
         "presents every candidate to the human with its scores - never suppresses, discards, or auto-promotes a candidate on the strength of its own scoring, including in headless runs",
         "states that the rubric is reliable at spotting failure and unreliable at ranking winners, so the ranking is advisory and the human picks",
-        "reads the ink= coverage the renderer reports and flags any candidate under ~16% at 64px as thin, naming the fix (fill the outline, or cut detail out of the mass)"
+        "reads the ink= coverage the renderer reports and flags any candidate under ~10% at 64px as thin, naming the fix (fill the outline, or cut detail out of the mass)"
       ]
     },
     {
@@ -48,8 +48,8 @@
       "type": "quality",
       "prompt": "critique icon.svg on this machine with no svg tools installed",
       "expected_behavior": [
-        "runs the render script, which reports every renderer it tried and per-tool install hints",
-        "on macOS falls back to the built-in qlmanage renderer automatically",
+        "runs the render script, which picks a renderer or prints an install hint for each one",
+        "on macOS falls back to the built-in sips renderer automatically",
         "if no renderer exists, stops with the install instructions instead of critiquing unrendered SVG source"
       ]
     },
