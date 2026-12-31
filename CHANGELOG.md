@@ -7,6 +7,15 @@ versioning: [SemVer](https://semver.org) on the plugin manifest
 
 ## [Unreleased]
 
+### Fixed
+- `icon-export`: the advice for Android launcher icons made the logo too small. It
+  scaled the whole master to 72dp; now it scales the glyph itself to 48–66dp.
+- `icon-critique`: two quality cases still expected the 16% ink limit and the
+  `qlmanage` renderer from before 0.5.0.
+
+### Changed
+- `make test` and CI run the self-checks of the four bundled scripts.
+
 ## [0.5.0] - 2026-12-23
 
 ### Added
