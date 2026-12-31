@@ -1,7 +1,7 @@
 # CI/dev tooling only — everything this repo *ships* stays stdlib-only, because
 # skills run on a user's machine after `npx skills add` and must not drag in deps.
 # Pins must match .pre-commit-config.yaml so local and CI never disagree.
-# Update them by hand in all four places: here, .pre-commit-config.yaml, Makefile, ruff.toml.
+# Update them by hand. ruff is also pinned in Makefile and ruff.toml.
 check-jsonschema==0.40.0
 ruff==0.17.6
 pre-commit==4.7.0

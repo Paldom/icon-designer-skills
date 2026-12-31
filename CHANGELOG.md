@@ -8,8 +8,9 @@ versioning: [SemVer](https://semver.org) on the plugin manifest
 ## [Unreleased]
 
 ### Fixed
-- `icon-export`: the advice for Android launcher icons made the logo too small. It
-  scaled the whole master to 72dp; now it scales the glyph itself to 48–66dp.
+- `icon-export` and `icon-draw`: the advice for Android launcher icons made the logo too
+  small, about 37dp for a typical glyph. Google asks for at least 48dp. Now the glyph
+  itself is scaled to 48dp or more, inside a 66dp circle.
 - `icon-critique`: two quality cases still expected the 16% ink limit and the
   `qlmanage` renderer from before 0.5.0.
 

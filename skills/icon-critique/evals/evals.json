@@ -48,7 +48,7 @@
       "type": "quality",
       "prompt": "critique icon.svg on this machine with no svg tools installed",
       "expected_behavior": [
-        "runs the render script, which reports every renderer it tried and per-tool install hints",
+        "runs the render script, which picks a renderer or prints an install hint for each one",
         "on macOS falls back to the built-in sips renderer automatically",
         "if no renderer exists, stops with the install instructions instead of critiquing unrendered SVG source"
       ]

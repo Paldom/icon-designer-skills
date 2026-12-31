@@ -75,9 +75,9 @@ Head tags (what `snippet.html` contains):
   (<https://developer.android.com/develop/ui/views/launch/icon_design_adaptive>).
   An app-project artifact (Android Studio/resource pipeline), out of scope here.
   When someone builds one from the master: take the glyph without the tile and
-  scale the glyph itself to 48–66dp. (Scaling the whole master to 72dp leaves a
-  typical glyph at about 37dp.) Give the monochrome layer real holes, because the
-  launcher tints everything opaque.
+  scale it to 48dp on its longest side. Go larger only while all of it stays
+  inside a 66dp circle, because launchers can cut the layer to a circle. Give the
+  monochrome layer real holes, because the launcher tints everything opaque.
 
 ## GitHub [primary]
 

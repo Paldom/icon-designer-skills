@@ -24,7 +24,7 @@ lint:
 evals:
 	python3 scripts/run_evals.py
 
-## test: self-checks for the scorer and the security rules
+## test: self-checks for the scorer, the security rules and the bundled scripts
 test:
 	python3 scripts/test_run_evals.py
 	python3 scripts/test_validate_skills.py

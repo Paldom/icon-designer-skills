@@ -22,14 +22,8 @@ jobs:
         run: python3 scripts/validate_skills.py
       - name: Score trigger evals (routing, collisions)
         run: python3 scripts/run_evals.py
-      - name: Self-check the scorer and the security rules
-        run: |
-          python3 scripts/test_run_evals.py
-          python3 scripts/test_validate_skills.py
-          python3 scripts/test_live_evals.py
-      - name: Self-check the bundled icon scripts
-        run: |
-          for script in skills/*/scripts/*.py; do python3 $script --selfcheck; done
+      - name: Self-check the scorer, the security rules and the bundled scripts
+        run: make test
       - name: Install dev tooling
         run: pip install --quiet -r requirements-dev.txt
       # Same pinned ruff as .pre-commit-config.yaml and requirements-dev.txt, so a
